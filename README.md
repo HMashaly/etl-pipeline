@@ -18,3 +18,10 @@ It extracts data from different sources MySQL databases, applies transformations
 * MySQL 
 * SFTP 
 * Maven
+
+## Database Setup
+To set up the project database:
+1. Make sure MySQL is installed and running.
+2. Open your MySQL client and execute using SQL file [db-setup.sql](src/main/resources/db-setup.sql):
+```bash
+mysql -u your_username -p < db-setup.sql
