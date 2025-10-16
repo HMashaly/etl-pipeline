@@ -1,5 +1,6 @@
 package com.etl_pipeline.service;
 
+import com.etl_pipeline.dto.ClickDto;
 import com.etl_pipeline.entity.tracking.Click;
 import com.etl_pipeline.repo.ClickRepository;
 import org.springframework.stereotype.Service;
@@ -16,24 +17,35 @@ public class ClickService {
         this.clickRepository = clickRepository;
     }
 
-    public List<Click> getAllClicks() {
-        return clickRepository.findAll();
+    public List<ClickDto> getAllClicks() {
+        return clickRepository.findAll()
+                .stream()
+                .map(ClickDto::toDto)
+                .toList();
     }
 
-    public Optional<Click> getClickById(Long id) {
-        return clickRepository.findById(id);
+    public Optional<ClickDto> getClickById(Long id) {
+        return clickRepository.findById(id)
+                .map(ClickDto::toDto);
     }
 
-    public List<Click> getClicksByAffiliate(Integer affiliateId) {
-        return clickRepository.findByAffiliateId(affiliateId);
+    public List<ClickDto> getClicksByAffiliate(Integer affiliateId) {
+        return clickRepository.findByAffiliateId(affiliateId)
+                .stream()
+                .map(ClickDto::toDto)
+                .toList();
     }
 
-    public List<Click> getClicksByCampaign(Integer campaignId) {
-        return clickRepository.findByCampaignId(campaignId);
+    public List<ClickDto> getClicksByCampaign(Integer campaignId) {
+        return clickRepository.findByCampaignId(campaignId)
+                .stream()
+                .map(ClickDto::toDto)
+                .toList();
     }
 
-    public Click recordClick(Click click) {
-        return clickRepository.save(click);
+    public ClickDto recordClick(ClickDto clickDto) {
+        Click saved = clickRepository.save(Click.fromDto(clickDto));
+        return ClickDto.toDto(saved);
     }
 
     public void deleteClick(Long id) {

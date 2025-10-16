@@ -1,5 +1,6 @@
 package com.etl_pipeline.service;
 
+import com.etl_pipeline.dto.ClickDto;
 import com.etl_pipeline.entity.tracking.Click;
 import com.etl_pipeline.repo.ClickRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,11 +27,13 @@ class ClickServiceTest {
     void shouldReturnClicksByAffiliateId() {
         Click c = new Click();
         c.setAffiliateId(1);
+
         when(clickRepository.findByAffiliateId(1)).thenReturn(List.of(c));
 
-        List<Click> result = clickService.getClicksByAffiliate(1);
+        List<ClickDto> result = clickService.getClicksByAffiliate(1);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getAffiliateId()).isEqualTo(1);
+        assertThat(result.getFirst().affiliateId()).isEqualTo(1);
     }
+
 }

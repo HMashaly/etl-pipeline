@@ -1,6 +1,6 @@
 package com.etl_pipeline.rest;
 
-import com.etl_pipeline.entity.tracking.Click;
+import com.etl_pipeline.dto.ClickDto;
 import com.etl_pipeline.service.ClickService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,30 +18,30 @@ public class ClickController {
     }
 
     @GetMapping
-    public List<Click> getAllClicks() {
-        return clickService.getAllClicks();
+    public ResponseEntity<List<ClickDto>> getAllClicks() {
+        return ResponseEntity.ok(clickService.getAllClicks());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Click> getClick(@PathVariable Long id) {
+    public ResponseEntity<ClickDto> getClick(@PathVariable Long id) {
         return clickService.getClickById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/affiliate/{affiliateId}")
-    public List<Click> getClicksByAffiliate(@PathVariable Integer affiliateId) {
-        return clickService.getClicksByAffiliate(affiliateId);
+    public ResponseEntity<List<ClickDto>> getClicksByAffiliate(@PathVariable Integer affiliateId) {
+        return ResponseEntity.ok(clickService.getClicksByAffiliate(affiliateId));
     }
 
     @GetMapping("/campaign/{campaignId}")
-    public List<Click> getClicksByCampaign(@PathVariable Integer campaignId) {
-        return clickService.getClicksByCampaign(campaignId);
+    public ResponseEntity<List<ClickDto>> getClicksByCampaign(@PathVariable Integer campaignId) {
+        return ResponseEntity.ok(clickService.getClicksByCampaign(campaignId));
     }
 
     @PostMapping
-    public Click recordClick(@RequestBody Click click) {
-        return clickService.recordClick(click);
+    public ResponseEntity<ClickDto> recordClick(@RequestBody ClickDto clickDto) {
+        return ResponseEntity.ok(clickService.recordClick(clickDto));
     }
 
     @DeleteMapping("/{id}")
