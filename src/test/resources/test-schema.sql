@@ -3,13 +3,13 @@
 -- ========================================
 DROP SCHEMA IF EXISTS tracking;
 DROP SCHEMA IF EXISTS affiliate;
-DROP SCHEMA IF EXISTS merchants;
+DROP SCHEMA IF EXISTS merchant;
 
 -- ========================================
 -- Create Schemas
 -- ========================================
 CREATE SCHEMA IF NOT EXISTS affiliate;
-CREATE SCHEMA IF NOT EXISTS merchants;
+CREATE SCHEMA IF NOT EXISTS merchant;
 CREATE SCHEMA IF NOT EXISTS tracking;
 
 -- ========================================
@@ -36,11 +36,11 @@ CREATE TABLE IF NOT EXISTS affiliate_campaigns (
 );
 
 -- ========================================
--- 3️⃣ Create Tables in merchants schema
+-- 3️⃣ Create Tables in merchant schema
 -- ========================================
-SET SCHEMA merchants;
+SET SCHEMA merchant;
 
-CREATE TABLE IF NOT EXISTS merchant (
+CREATE TABLE IF NOT EXISTS merchant.merchant_profile (
     merchant_id   INT PRIMARY KEY AUTO_INCREMENT,
     name          VARCHAR(150) NOT NULL,
     contact_email VARCHAR(150) UNIQUE,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS merchant (
     status        VARCHAR(10) DEFAULT 'active'
 );
 
-CREATE TABLE IF NOT EXISTS advertiser (
+CREATE TABLE IF NOT EXISTS merchant.merchant_campaign (
     campaign_id   INT PRIMARY KEY AUTO_INCREMENT,
     merchant_id   INT NOT NULL,
     name          VARCHAR(150) NOT NULL,
@@ -59,7 +59,8 @@ CREATE TABLE IF NOT EXISTS advertiser (
     start_date    DATE NOT NULL,
     end_date      DATE,
     status        VARCHAR(10) DEFAULT 'active',
-    CONSTRAINT fk_merchant FOREIGN KEY (merchant_id) REFERENCES merchant(merchant_id)
+    CONSTRAINT fk_merchant FOREIGN KEY (merchant_id) REFERENCES merchant_profile(merchant_id)
+
 );
 
 -- ========================================
@@ -75,8 +76,11 @@ CREATE TABLE IF NOT EXISTS clicks (
     user_ip      VARCHAR(45),
     device       VARCHAR(50),
     user_agent   VARCHAR(255),
-    CONSTRAINT fk_click_affiliate FOREIGN KEY (affiliate_id) REFERENCES affiliate.publisher(affiliate_id),
-    CONSTRAINT fk_click_campaign FOREIGN KEY (campaign_id) REFERENCES merchants.advertiser(campaign_id)
+    CONSTRAINT fk_click_affiliate FOREIGN KEY (affiliate_id)
+        REFERENCES affiliate.publisher(affiliate_id),
+    CONSTRAINT fk_click_campaign FOREIGN KEY (campaign_id)
+        REFERENCES merchant.merchant_campaign(campaign_id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS conversions (
@@ -86,7 +90,9 @@ CREATE TABLE IF NOT EXISTS conversions (
     commission    DECIMAL(10,2) NOT NULL,
     status        VARCHAR(10) DEFAULT 'pending',
     converted_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT fk_conversion_click FOREIGN KEY (click_id) REFERENCES clicks(click_id)
+    CONSTRAINT fk_conversion_click FOREIGN KEY (click_id)
+        REFERENCES clicks(click_id)
+        ON DELETE CASCADE
 );
 
 -- ========================================
@@ -106,14 +112,14 @@ INSERT INTO affiliate_campaigns (affiliate_id, campaign_id, status) VALUES
 (2, 3, 'active'),
 (3, 1, 'inactive');
 
--- Merchants
-SET SCHEMA merchants;
-INSERT INTO merchant (name, contact_email, website, country, status) VALUES
+-- Merchant
+SET SCHEMA merchant;
+INSERT INTO merchant_profile (name, contact_email, website, country, status) VALUES
 ('MyBag', 'contact@mybag.com', 'https://www.mybag.com', 'UK', 'active'),
 ('FitLife', 'info@fitlife.com', 'https://www.fitlife.com', 'US', 'active'),
 ('HealthyKitchen', 'support@healthykitchen.com', 'https://www.healthykitchen.com', 'US', 'active');
 
-INSERT INTO advertiser (merchant_id, name, payout_type, payout_value, start_date, end_date, status) VALUES
+INSERT INTO merchant_campaign (merchant_id, name, payout_type, payout_value, start_date, end_date, status) VALUES
 (1, 'MyBag Autumn Collection', 'CPS', 15.00, '2025-09-01', '2025-12-31', 'active'),
 (2, 'FitLife Protein Powder', 'CPL', 5.00, '2025-09-10', NULL, 'active'),
 (3, 'Healthy Recipes eBook', 'CPA', 3.50, '2025-09-15', '2025-11-30', 'active');
